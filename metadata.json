@@ -1,0 +1,6 @@
+{
+  "name": "Apex Hypercar: Exotic Sports Car Simulator",
+  "description": "Experience smooth precision driving in a luxury exotic sports car across a vibrant stylized open world with circuit tracks, drift plazas, stunt ramps, and realistic telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
