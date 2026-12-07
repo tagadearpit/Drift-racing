@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useRef, useSyncExternalStore } from 'react';
+import React, { useState, useCallback, useRef, useSyncExternalStore, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { CarControls, CarTelemetry, GameSettings } from '@/lib/game/types';
+import { CarControls, CarTelemetry, GameMode, GameSettings } from '@/lib/game/types';
 import { GameHUD } from '@/components/game/GameHUD';
 import { MiniMap } from '@/components/game/MiniMap';
 import { CustomizerModal } from '@/components/game/CustomizerModal';
@@ -38,6 +38,7 @@ import {
   clearDriftHistory,
 } from '@/lib/game/driftHistory';
 import { DriftSequence } from '@/lib/game/types';
+import { loadGameSettings, saveGameSettings } from '@/lib/game/settings';
 
 // Dynamic import for Three.js GameCanvas to ensure client-side rendering
 const GameCanvas = dynamic(
@@ -75,18 +76,14 @@ const METROPOLIS_SPEED_TRAPS = [
 
 export default function SupercarSimulatorPage() {
   // Settings
-  const [settings, setSettings] = useState<GameSettings>({
-    carColorIndex: 0,
-    caliperColorIndex: 0,
-    cameraMode: 'chase',
-    timeOfDay: 'sunset',
-    headlightsOn: true,
-    soundEnabled: true,
-    soundVolume: 0.7,
-    manualTransmission: false,
-    showMiniMap: true,
-    speedUnit: 'mph',
-  });
+  const [settings, setSettings] = useState<GameSettings>(() => loadGameSettings());
+  const [gameMode, setGameMode] = useState<GameMode>('free-drive');
+  const [isStarted, setIsStarted] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    saveGameSettings(settings);
+  }, [settings]);
 
   // Telemetry updated from 3D physics loop
   const [telemetry, setTelemetry] = useState<CarTelemetry>({
@@ -212,6 +209,27 @@ export default function SupercarSimulatorPage() {
       carAudio.setMuted(!nextSound);
       return { ...prev, soundEnabled: nextSound };
     });
+  }, []);
+
+  useEffect(() => {
+    const releaseTouchControls = () => {
+      setTouchControls({
+        throttle: false,
+        brake: false,
+        steerLeft: false,
+        steerRight: false,
+        handbrake: false,
+        nitro: false,
+        gearDown: false,
+        gearUp: false,
+      });
+    };
+    window.addEventListener('blur', releaseTouchControls);
+    document.addEventListener('visibilitychange', releaseTouchControls);
+    return () => {
+      window.removeEventListener('blur', releaseTouchControls);
+      document.removeEventListener('visibilitychange', releaseTouchControls);
+    };
   }, []);
 
   const handleCycleCamera = useCallback(() => {
@@ -407,7 +425,59 @@ export default function SupercarSimulatorPage() {
           onCarResetRequest={(fn) => {
             resetCarFnRef.current = fn;
           }}
+          paused={!isStarted || isPaused}
+          onPauseChange={(paused) => {
+            if (isStarted) setIsPaused(paused);
+          }}
         />
+
+        {!isStarted && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/72 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-2xl rounded-3xl border border-white/15 bg-slate-950/90 p-6 shadow-2xl md:p-9">
+              <div className="mb-7 flex items-start justify-between gap-6">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.35em] text-amber-300">APEX // DRIFT DIVISION</p>
+                  <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white md:text-6xl">NIGHTFALL RUN</h1>
+                  <p className="mt-3 max-w-lg text-sm leading-6 text-slate-400">A sunset mountain-to-coast drift playground. Build speed, link corners, and chase your own records.</p>
+                </div>
+                <div className="hidden rounded-2xl border border-cyan-400/20 bg-cyan-400/5 px-4 py-3 text-right sm:block">
+                  <div className="font-mono text-[10px] text-cyan-300">SYSTEMS ONLINE</div>
+                  <div className="mt-1 text-xs text-slate-400">PHYSICS · RADAR · LOCAL SAVE</div>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {([
+                  ['free-drive', 'FREE DRIVE', 'Explore the full highway and practice lines.'],
+                  ['drift-challenge', 'DRIFT CHALLENGE', 'Link controlled slides for score multipliers.'],
+                  ['time-trial', 'TIME TRIAL', 'Clear the checkpoint route and set a lap record.'],
+                  ['speed-trap', 'SPEED TRAP', 'Hunt radar gates and top-speed records.'],
+                ] as const).map(([mode, label, description]) => (
+                  <button key={mode} onClick={() => setGameMode(mode)} className={`rounded-2xl border p-4 text-left transition-all ${gameMode === mode ? 'border-amber-300 bg-amber-400/12 shadow-[0_0_24px_rgba(251,191,36,0.12)]' : 'border-white/10 bg-white/[0.03] hover:border-white/25'}`}>
+                    <div className="font-display text-sm font-bold tracking-wider text-white">{label}</div>
+                    <div className="mt-1 text-xs leading-5 text-slate-400">{description}</div>
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => setIsStarted(true)} className="mt-6 w-full rounded-2xl bg-amber-400 px-5 py-4 font-display text-sm font-bold tracking-[0.2em] text-slate-950 transition hover:bg-amber-300">START ENGINE</button>
+              <div className="mt-4 text-center font-mono text-[10px] tracking-wider text-slate-500">WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT NITRO · ESC PAUSE</div>
+            </div>
+          </div>
+        )}
+
+        {isStarted && isPaused && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/62 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-slate-950/95 p-7 text-center shadow-2xl">
+              <p className="font-mono text-[10px] tracking-[0.3em] text-cyan-300">RUN SUSPENDED</p>
+              <h2 className="mt-2 font-display text-3xl font-bold text-white">PAUSED</h2>
+              <p className="mt-2 text-sm text-slate-400">Your line, fuel, and local records are safe.</p>
+              <div className="mt-6 grid gap-3">
+                <button onClick={() => setIsPaused(false)} className="rounded-xl bg-amber-400 px-4 py-3 font-display text-sm font-bold tracking-wider text-slate-950 hover:bg-amber-300">RESUME</button>
+                <button onClick={handleResetCar} className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-display text-sm font-bold tracking-wider text-white hover:bg-white/10">RESTART RUN</button>
+              </div>
+              <div className="mt-5 font-mono text-[10px] text-slate-500">PRESS ESC TO RESUME</div>
+            </div>
+          </div>
+        )}
 
         {/* 3. MINIMAP OVERLAY (Top-Right) */}
         {settings.showMiniMap && (

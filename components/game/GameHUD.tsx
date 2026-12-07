@@ -454,9 +454,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setSteerLeft(true)}
             onTouchEnd={() => touchControls.setSteerLeft(false)}
+            onTouchCancel={() => touchControls.setSteerLeft(false)}
+            onMouseLeave={() => touchControls.setSteerLeft(false)}
             onMouseDown={() => touchControls.setSteerLeft(true)}
             onMouseUp={() => touchControls.setSteerLeft(false)}
-            className={`w-14 h-14 rounded-2xl border border-white/20 flex items-center justify-center font-display text-xl text-white backdrop-blur-md active:scale-95 transition-transform ${
+            className={`w-14 h-14 rounded-2xl border border-white/20 flex items-center justify-center font-display text-xl text-white backdrop-blur-md active:scale-95 transition-transform touch-none ${
               activeControls.steerLeft ? 'bg-amber-500/60' : 'bg-black/50'
             }`}
           >
@@ -465,9 +467,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setSteerRight(true)}
             onTouchEnd={() => touchControls.setSteerRight(false)}
+            onTouchCancel={() => touchControls.setSteerRight(false)}
+            onMouseLeave={() => touchControls.setSteerRight(false)}
             onMouseDown={() => touchControls.setSteerRight(true)}
             onMouseUp={() => touchControls.setSteerRight(false)}
-            className={`w-14 h-14 rounded-2xl border border-white/20 flex items-center justify-center font-display text-xl text-white backdrop-blur-md active:scale-95 transition-transform ${
+            className={`w-14 h-14 rounded-2xl border border-white/20 flex items-center justify-center font-display text-xl text-white backdrop-blur-md active:scale-95 transition-transform touch-none ${
               activeControls.steerRight ? 'bg-amber-500/60' : 'bg-black/50'
             }`}
           >
@@ -483,9 +487,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setGearDown?.(true)}
             onTouchEnd={() => touchControls.setGearDown?.(false)}
+            onTouchCancel={() => touchControls.setGearDown?.(false)}
+            onMouseLeave={() => touchControls.setGearDown?.(false)}
             onMouseDown={() => touchControls.setGearDown?.(true)}
             onMouseUp={() => touchControls.setGearDown?.(false)}
-            className="w-12 h-12 rounded-xl border border-orange-500/40 text-orange-300 font-display text-[10px] font-bold backdrop-blur-md active:scale-95 transition-transform flex flex-col items-center justify-center bg-black/50"
+            className="w-12 h-12 rounded-xl border border-orange-500/40 text-orange-300 font-display text-[10px] font-bold backdrop-blur-md active:scale-95 transition-transform touch-none flex flex-col items-center justify-center bg-black/50"
             title="Downshift at high RPM for exhaust flames"
           >
             <span>- SHIFT</span>
@@ -495,9 +501,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setHandbrake(true)}
             onTouchEnd={() => touchControls.setHandbrake(false)}
+            onTouchCancel={() => touchControls.setHandbrake(false)}
+            onMouseLeave={() => touchControls.setHandbrake(false)}
             onMouseDown={() => touchControls.setHandbrake(true)}
             onMouseUp={() => touchControls.setHandbrake(false)}
-            className={`w-12 h-12 rounded-xl border border-amber-500/40 text-amber-300 font-display text-xs font-bold backdrop-blur-md active:scale-95 transition-transform ${
+            className={`w-12 h-12 rounded-xl border border-amber-500/40 text-amber-300 font-display text-xs font-bold backdrop-blur-md active:scale-95 transition-transform touch-none ${
               activeControls.handbrake ? 'bg-amber-600/70' : 'bg-black/50'
             }`}
           >
@@ -507,9 +515,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setNitro(true)}
             onTouchEnd={() => touchControls.setNitro(false)}
+            onTouchCancel={() => touchControls.setNitro(false)}
+            onMouseLeave={() => touchControls.setNitro(false)}
             onMouseDown={() => touchControls.setNitro(true)}
             onMouseUp={() => touchControls.setNitro(false)}
-            className={`w-12 h-12 rounded-xl border border-cyan-500/40 text-cyan-300 font-display text-xs font-bold backdrop-blur-md active:scale-95 transition-transform ${
+            className={`w-12 h-12 rounded-xl border border-cyan-500/40 text-cyan-300 font-display text-xs font-bold backdrop-blur-md active:scale-95 transition-transform touch-none ${
               activeControls.nitro ? 'bg-cyan-600/70' : 'bg-black/50'
             }`}
           >
@@ -519,9 +529,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setBrake(true)}
             onTouchEnd={() => touchControls.setBrake(false)}
+            onTouchCancel={() => touchControls.setBrake(false)}
+            onMouseLeave={() => touchControls.setBrake(false)}
             onMouseDown={() => touchControls.setBrake(true)}
             onMouseUp={() => touchControls.setBrake(false)}
-            className={`w-14 h-16 rounded-2xl border border-rose-500/40 font-display text-xs font-bold text-rose-300 backdrop-blur-md active:scale-95 transition-transform flex flex-col items-center justify-center ${
+            className={`w-14 h-16 rounded-2xl border border-rose-500/40 font-display text-xs font-bold text-rose-300 backdrop-blur-md active:scale-95 transition-transform touch-none flex flex-col items-center justify-center ${
               activeControls.brake ? 'bg-rose-600/70 text-white' : 'bg-black/50'
             }`}
           >
@@ -532,9 +544,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <button
             onTouchStart={() => touchControls.setThrottle(true)}
             onTouchEnd={() => touchControls.setThrottle(false)}
+            onTouchCancel={() => touchControls.setThrottle(false)}
+            onMouseLeave={() => touchControls.setThrottle(false)}
             onMouseDown={() => touchControls.setThrottle(true)}
             onMouseUp={() => touchControls.setThrottle(false)}
-            className={`w-14 h-20 rounded-2xl border border-emerald-500/40 font-display text-sm font-bold text-emerald-300 backdrop-blur-md active:scale-95 transition-transform flex items-center justify-center ${
+            className={`w-14 h-20 rounded-2xl border border-emerald-500/40 font-display text-sm font-bold text-emerald-300 backdrop-blur-md active:scale-95 transition-transform touch-none flex items-center justify-center ${
               activeControls.throttle ? 'bg-emerald-600/70 text-white' : 'bg-black/50'
             }`}
           >

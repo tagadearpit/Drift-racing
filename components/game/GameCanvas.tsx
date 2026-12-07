@@ -20,6 +20,8 @@ interface GameCanvasProps {
   onDriftCompleted?: (score: number, maxAngle: number, maxMultiplier: number) => void;
   externalControls: CarControls;
   onCarResetRequest?: (fn: (x?: number, z?: number, rotY?: number) => void) => void;
+  paused?: boolean;
+  onPauseChange?: (paused: boolean) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
@@ -30,6 +32,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onDriftCompleted,
   externalControls,
   onCarResetRequest,
+  paused = false,
+  onPauseChange,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -80,6 +84,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const onUpdateSettingsRef = useRef(onUpdateSettings);
   const onLapCompletedRef = useRef(onLapCompleted);
   const onDriftCompletedRef = useRef(onDriftCompleted);
+  const pausedRef = useRef(paused);
+  const onPauseChangeRef = useRef(onPauseChange);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -88,6 +94,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     onUpdateSettingsRef.current = onUpdateSettings;
     onLapCompletedRef.current = onLapCompleted;
     onDriftCompletedRef.current = onDriftCompleted;
+    pausedRef.current = paused;
+    onPauseChangeRef.current = onPauseChange;
   });
 
   // Reset car callback
@@ -244,6 +252,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         case 'KeyM':
           onUpdateSettingsRef.current({ soundEnabled: !settingsRef.current.soundEnabled });
           break;
+        case 'Escape':
+          onPauseChangeRef.current?.(!pausedRef.current);
+          break;
       }
     };
 
@@ -295,6 +306,18 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
+    const handleFocusLoss = () => {
+      keyboardControlsRef.current = {
+        throttle: false,
+        brake: false,
+        steerLeft: false,
+        steerRight: false,
+        handbrake: false,
+        nitro: false,
+      };
+    };
+    window.addEventListener('blur', handleFocusLoss);
+    document.addEventListener('visibilitychange', handleFocusLoss);
 
     // 8. Animation Loop
     let animationFrameId: number;
@@ -322,6 +345,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       };
 
       const curSettings = settingsRef.current;
+
+      if (pausedRef.current) {
+        renderer.render(scene, cameraSystem.camera);
+        return;
+      }
 
       // Update Physics
       const { collided, sparkPos, completedDriftSequence, exhaustFlame } = carPhysics.update(
@@ -554,6 +582,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('blur', handleFocusLoss);
+      document.removeEventListener('visibilitychange', handleFocusLoss);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       renderer.dispose();

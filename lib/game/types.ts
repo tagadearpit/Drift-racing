@@ -2,6 +2,8 @@ export type CameraMode = 'chase' | 'hood' | 'cockpit' | 'isometric' | 'orbit';
 
 export type TimeOfDay = 'sunset' | 'night' | 'noon';
 
+export type GameMode = 'free-drive' | 'drift-challenge' | 'time-trial' | 'speed-trap';
+
 export interface CarColorConfig {
   name: string;
   hex: string;
